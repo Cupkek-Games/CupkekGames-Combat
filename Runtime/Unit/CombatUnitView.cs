@@ -1,3 +1,4 @@
+using System;
 using UnityEngine;
 using System.Collections.Generic;
 using CupkekGames.Animations;
@@ -54,6 +55,24 @@ namespace CupkekGames.Combat
       new Dictionary<CombatActionSO, CombatActionRunner>();
 
     public Dictionary<CombatActionSO, CombatActionRunner> Runners => _runners;
+
+    /// <summary>
+    /// The runner for <paramref name="action"/>: the unit's own (one of its slots), or one made,
+    /// prewarmed and kept now for an action it is granted (a game's card that casts). Only
+    /// while a unit is registered.
+    /// </summary>
+    public CombatActionRunner RunnerFor(CombatActionSO action)
+    {
+      if (action == null) throw new ArgumentNullException(nameof(action));
+      if (_combatUnit == null) throw new InvalidOperationException($"[CombatUnitView] '{name}' has no unit; register one before running its actions.");
+      if (!_runners.TryGetValue(action, out CombatActionRunner runner))
+      {
+        runner = new CombatActionRunner(_combatUnit, action);
+        _runners.Add(action, runner);
+      }
+
+      return runner;
+    }
 
     /// <summary>
     /// While held, a won fight leaves the unit in its idle instead of its win pose (a scene that ends on the unit at

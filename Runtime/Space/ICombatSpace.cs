@@ -66,6 +66,21 @@ namespace CupkekGames.Combat
         /// <summary>A length in combat units as world metres (effects).</summary>
         float ToWorld(float units);
 
+        /// <summary>
+        /// The way from <paramref name="unit"/>'s own side of the field toward the other side,
+        /// flat and of length 1. A unit's facing turns (to the camera before the fight, to its
+        /// target in it); this does not, so a move "forward" means the same for every unit of a
+        /// side.
+        /// </summary>
+        Vector3 Forward(CombatUnit unit);
+
+        /// <summary>
+        /// Where <paramref name="mover"/> lands for a leap to <paramref name="target"/>, as
+        /// <paramref name="landing"/> says, in world space; false when no place near the target
+        /// is free (or either is not on the field).
+        /// </summary>
+        bool TryGetLanding(CombatUnit mover, CombatUnit target, CombatLanding landing, out Vector3 world);
+
         /// <summary>The mover for one unit, made once when its AI is set up.</summary>
         ICombatMover CreateMover(CombatUnitView view);
 

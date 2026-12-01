@@ -278,6 +278,12 @@ namespace CupkekGames.Combat.Tests
         }
         public CombatAreaMark ShowArea(in CombatArea area, Color color) => throw new System.NotSupportedException("The test world draws nothing.");
         public float ToWorld(float units) => units;
+        public Vector3 Forward(CombatUnit unit) => Vector3.forward;
+        public bool TryGetLanding(CombatUnit mover, CombatUnit target, CombatLanding landing, out Vector3 world)
+        {
+            world = default;
+            return false;
+        }
         public ICombatMover CreateMover(CombatUnitView view) => throw new System.NotSupportedException("The test world moves nothing.");
         public System.IDisposable Drive(TimeContext time, System.Action<float> step) => throw new System.NotSupportedException("The test world steps nothing.");
     }

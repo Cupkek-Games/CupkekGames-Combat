@@ -20,6 +20,12 @@ namespace CupkekGames.Combat
     [TextAreaAttribute] public string Description;
     public Sprite Icon;
 
+    [Tooltip("When several units' actions resolve together (a fight's opening), lower runs first; equal ones run at once.")]
+    [SerializeField] private int _order;
+
+    /// <summary>When several units' actions resolve together (a fight's opening), lower runs first; equal ones run at once.</summary>
+    public int Order => _order;
+
     [SerializeReference]
     public CombatTargetSelection TargetSelection = new CombatTargetSelectionPrimaryTarget { Enemy = true };
 

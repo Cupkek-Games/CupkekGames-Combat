@@ -15,7 +15,8 @@ namespace CupkekGames.Combat
         /// fell (<paramref name="current"/> is then null), right after each action it takes, and
         /// every <see cref="Interval"/> while it walks or waits. <paramref name="range"/> is the
         /// range of the action it means to take. Return <paramref name="current"/> to keep it;
-        /// null when nobody is left to go after.
+        /// null when nobody is left to go after. A unit under a taunt
+        /// (<see cref="CombatUnit.ForcedTarget"/>) goes after its taunter: answer that first.
         /// </summary>
         CombatUnit Pick(CombatUnit caster, CombatUnit current, float range);
     }

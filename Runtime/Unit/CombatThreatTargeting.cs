@@ -29,6 +29,10 @@ namespace CupkekGames.Combat
 
         public CombatUnit Pick(CombatUnit caster, CombatUnit current, float range)
         {
+            // A taunt holds first.
+            CombatUnit forced = caster.ForcedTarget;
+            if (forced != null) return forced;
+
             ReadOnlyCollection<CombatUnit> opponents = _units.CombatUnitsAlly.Contains(caster) ? _units.CombatUnitsEnemy : _units.CombatUnitsAlly;
             if (opponents.Count == 0) return current;
 

@@ -42,6 +42,9 @@ namespace CupkekGames.Combat
         /// <summary>Character/model definition data via GetDefinition.</summary>
         public CharacterDefinition CharacterData => _data?.GetDefinition<CharacterDefinition>();
 
+        /// <summary>The rings of places a big unit covers around its own (<see cref="CombatFootprintDefinition"/>); 0 for one place.</summary>
+        public int FootprintRings => _data?.GetDefinition<CombatFootprintDefinition>()?.Rings ?? 0;
+
         public int Level = 1;
 
         private int _skillRank;
@@ -480,6 +483,47 @@ namespace CupkekGames.Combat
             OnDeathEvent?.Invoke(this);
         }
 
+        // ── Forced target (a taunt) ──────────────────────────────────────
+
+        private CombatUnit _forcedBy;
+        private CountdownTimeContext _forcedFor;
+
+        /// <summary>
+        /// The unit this one must go after while a taunt lasts (<see cref="ForceTarget"/>); null
+        /// when none holds or its taunter fell. Every targeting answers it first.
+        /// </summary>
+        public CombatUnit ForcedTarget => _forcedBy != null && _forcedBy.IsAlive ? _forcedBy : null;
+
+        /// <summary>
+        /// For <paramref name="seconds"/> of this unit's own time it goes after
+        /// <paramref name="by"/>, whoever is nearer; a newer taunt replaces the last. It ends with
+        /// the unit, or early when the taunter falls.
+        /// </summary>
+        public void ForceTarget(CombatUnit by, float seconds)
+        {
+            if (by == null) throw new ArgumentNullException(nameof(by));
+            if (seconds <= 0f || !IsAlive) return;
+
+            ClearForcedTarget();
+            _forcedBy = by;
+            var countdown = new CountdownTimeContext(_timeBundle.TimeContext, seconds, 0, StatusEffect.INTERVAL_VISUAL, _deathToken.Token);
+            _forcedFor = countdown;
+            countdown.OnComplete += () =>
+            {
+                if (_forcedFor != countdown) return;
+                ClearForcedTarget();
+            };
+            countdown.Start();
+        }
+
+        private void ClearForcedTarget()
+        {
+            CountdownTimeContext countdown = _forcedFor;
+            _forcedFor = null;
+            _forcedBy = null;
+            countdown?.Dispose();
+        }
+
         public void SetupAI()
         {
             KillAI();
@@ -504,6 +548,7 @@ namespace CupkekGames.Combat
         {
             StatusEffects?.DisposeAll();
             Shield?.Clear(CombatShieldEndReason.OwnerGone);
+            ClearForcedTarget();
             _stuns = 0;
             _silences = 0;
             _roots = 0;

@@ -38,6 +38,13 @@ namespace CupkekGames.Combat
         /// the unit faces) over <paramref name="duration"/> seconds, as <paramref name="mode"/> says.
         /// </summary>
         void Dash(Vector3 offset, float duration, Ease ease, CombatDashMode mode, CancellationToken cancellationToken);
+        /// <summary>
+        /// Leaps the unit to <paramref name="world"/> (a place <see cref="ICombatSpace.TryGetLanding"/>
+        /// gave): the space has it there at once, and its body flies there in an arc over
+        /// <paramref name="duration"/> seconds, facing the way it goes. A unit that never moves
+        /// (a big one) stays.
+        /// </summary>
+        void Leap(Vector3 world, float duration, Ease ease, CancellationToken cancellationToken);
 
         /// <summary>Standing still where it belongs: not walking, not pushed. A unit starts an action only when settled.</summary>
         bool IsSettled { get; }

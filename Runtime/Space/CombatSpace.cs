@@ -21,6 +21,8 @@ namespace CupkekGames.Combat
         public abstract int Push(CombatUnit unit, CombatUnit from, int tiles, float duration);
         public abstract CombatAreaMark ShowArea(in CombatArea area, Color color);
         public abstract float ToWorld(float units);
+        public abstract Vector3 Forward(CombatUnit unit);
+        public abstract bool TryGetLanding(CombatUnit mover, CombatUnit target, CombatLanding landing, out Vector3 world);
         public abstract ICombatMover CreateMover(CombatUnitView view);
         public abstract IDisposable Drive(TimeContext time, Action<float> step);
     }

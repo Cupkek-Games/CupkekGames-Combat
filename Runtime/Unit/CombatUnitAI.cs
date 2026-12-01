@@ -1,6 +1,9 @@
 using System;
+using System.Threading;
+using Cysharp.Threading.Tasks;
 using UnityEngine;
 using CupkekGames.BehaviourTrees;
+using CupkekGames.TimeSystem;
 
 namespace CupkekGames.Combat
 {
@@ -102,6 +105,49 @@ namespace CupkekGames.Combat
       _running = true;
 
       _mover.Start(_caster.TimeBundle);
+    }
+
+    /// <summary>
+    /// Runs <paramref name="action"/> once, outside the AI's loop, to its end: a game's opening
+    /// before the fight starts (the <see cref="CombatActionType.Preparation"/> slot, or an action
+    /// the unit is granted, <see cref="CombatUnitView.RunnerFor"/>). Nothing of the loop follows:
+    /// no cooldown, no mana for the action, no ultimate queue, no retarget. The unit's mover runs
+    /// on its clock while it acts (a dash or a leap plays at the fight's speed) and holds still,
+    /// facing <paramref name="primaryTarget"/>. Returns whether the action succeeded; false when
+    /// the unit fell. Only while the loop is not running.
+    /// </summary>
+    public async UniTask<bool> RunOnceAsync(CombatActionSO action, CombatUnit primaryTarget, CancellationToken token)
+    {
+      if (action == null) throw new ArgumentNullException(nameof(action));
+      if (!IsSetup || _caster == null || _caster.DeathToken == null)
+      {
+        throw new InvalidOperationException($"[CombatUnitAI] '{gameObject.name}' runs '{action.name}' unset up: call SetupAI on an initialized unit first.");
+      }
+
+      if (_running)
+      {
+        throw new InvalidOperationException($"[CombatUnitAI] '{gameObject.name}' runs '{action.name}' while its AI runs: the loop owns the unit then.");
+      }
+
+      CombatActionRunner runner = _caster.View.RunnerFor(action);
+      runner.Setup(_caster, primaryTarget, _caster.EffectiveSkillRank, _combatSettings, _combatManager, CombatSource.ForAction(action, _caster));
+
+      _mover.Start(_caster.TimeBundle);
+      _mover.Follow(primaryTarget);
+      _mover.Hold();
+
+      TimeContext time = _caster.TimeBundle.TimeContext;
+      while (true)
+      {
+        token.ThrowIfCancellationRequested();
+        if (!_caster.IsAlive) return false;
+
+        BTNodeRuntimeState state = runner.UpdateTree(_combatManager.UnitManager, primaryTarget, time.DeltaTime, _debug);
+        if (state == BTNodeRuntimeState.Success) return true;
+        if (state == BTNodeRuntimeState.Fail) return false;
+
+        await UniTask.Yield(PlayerLoopTiming.Update, token);
+      }
     }
 
     /// <summary>
